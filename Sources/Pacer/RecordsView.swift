@@ -9,20 +9,13 @@ struct RecordsView: View {
     var body: some View {
         let a = store.analytics
         let career = a.career
-        // Year/Highlights get a generous fixed height with a safety clip —
-        // SwiftUI's VStack will silently compress a content-sized view here
-        // rather than let the page grow taller than the window (confirmed by
-        // testing content-driven sizing in isolation vs. with these siblings
-        // present), so a comfortably-sized explicit height is more reliable
-        // than trying to measure or infer it.
         VStack(alignment: .leading, spacing: Theme.gap) {
             careerCard(career).hoverLift().reveal(1).fixedSize(horizontal: false, vertical: true)
             HStack(alignment: .top, spacing: Theme.gap) {
-                yearCard(a).hoverLift().reveal(2).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                highlightsCard(a).hoverLift().reveal(2).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                yearCard(a).hoverLift().reveal(2).frame(maxWidth: .infinity, alignment: .topLeading)
+                highlightsCard(a).hoverLift().reveal(2).frame(maxWidth: .infinity, alignment: .topLeading)
             }
-            .frame(height: 240)
-            .clipped()
+            .fixedSize(horizontal: false, vertical: true)
             GeometryReader { geo in
                 let chartH: CGFloat = 172
                 let boardH = max(120, geo.size.height - chartH - Theme.gap)
