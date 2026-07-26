@@ -9,21 +9,19 @@ struct RecordsView: View {
     var body: some View {
         let a = store.analytics
         let career = a.career
-        VStack(alignment: .leading, spacing: Theme.gap) {
-            careerCard(career).hoverLift().reveal(1).fixedSize(horizontal: false, vertical: true)
-            HStack(alignment: .top, spacing: Theme.gap) {
-                yearCard(a).hoverLift().reveal(2).frame(maxWidth: .infinity, alignment: .topLeading)
-                highlightsCard(a).hoverLift().reveal(2).frame(maxWidth: .infinity, alignment: .topLeading)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            GeometryReader { geo in
-                let chartH: CGFloat = 172
-                let boardH = max(120, geo.size.height - chartH - Theme.gap)
-                VStack(alignment: .leading, spacing: Theme.gap) {
-                    MonthlyMileageChart(months: a.monthlySummaries(count: 12))
-                        .hoverLift().reveal(3).frame(height: chartH)
-                    recordBoard(a).hoverLift().reveal(4).frame(height: boardH)
+        CarbideScrollView {
+            VStack(alignment: .leading, spacing: Theme.gap) {
+                careerCard(career).hoverLift().reveal(1).fixedSize(horizontal: false, vertical: true)
+                HStack(alignment: .top, spacing: Theme.gap) {
+                    yearCard(a).hoverLift().reveal(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                    highlightsCard(a).hoverLift().reveal(2)
+                        .frame(maxWidth: .infinity, minHeight: 220, alignment: .topLeading)
                 }
+                MonthlyMileageChart(months: a.monthlySummaries(count: 12))
+                    .hoverLift().reveal(3).frame(height: 172)
+                recordBoard(a).hoverLift().reveal(4).frame(minHeight: 200)
             }
         }
         .pacerPage(title: "Records", subtitle: "The whole story, and the marks that stand")
