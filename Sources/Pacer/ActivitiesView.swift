@@ -181,10 +181,6 @@ struct ActivityDetail: View {
                                 .background(Theme.gold.opacity(0.18), in: RoundedRectangle(cornerRadius: 4))
                                 .foregroundStyle(Theme.gold)
                         }
-                        ShareButton(filename: "Pacer - \(activity.name)",
-                                    previewTitle: activity.name,
-                                    makeImage: { ShareCard.image(for: activity) })
-                            .id(activity.id)
                     }
                 }
                 Rectangle().fill(Theme.hairline).frame(height: 1)

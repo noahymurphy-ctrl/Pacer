@@ -27,12 +27,6 @@ struct DashboardView: View {
                         StatBlock(value: "\(a.weekStreak)", label: "Week Streak", color: Theme.gold)
                     }
                     .padding(.top, 4)
-                } trailing: {
-                    ShareButton(filename: "Pacer - Week of \(Fmt.shortDay.string(from: week.weekStart))",
-                                previewTitle: "This Week",
-                                makeImage: { ShareCard.image(forWeek: week, goalMiles: store.weeklyGoalMiles, weekStreak: a.weekStreak) })
-                        .id(week.weekStart)
-                        .padding(.leading, 10)
                 }
                 .hoverLift()
                 .reveal(1)
