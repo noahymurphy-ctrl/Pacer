@@ -13,12 +13,10 @@ struct RecordsView: View {
             VStack(alignment: .leading, spacing: Theme.gap) {
                 careerCard(career).hoverLift().reveal(1).fixedSize(horizontal: false, vertical: true)
                 HStack(alignment: .top, spacing: Theme.gap) {
-                    yearCard(a).hoverLift().reveal(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
-                    highlightsCard(a).hoverLift().reveal(2)
-                        .frame(maxWidth: .infinity, minHeight: 220, alignment: .topLeading)
+                    yearCard(a).hoverLift().reveal(2).frame(maxWidth: .infinity, alignment: .topLeading)
+                    highlightsCard(a).hoverLift().reveal(2).frame(maxWidth: .infinity, alignment: .topLeading)
                 }
+                .frame(height: 210)
                 MonthlyMileageChart(months: a.monthlySummaries(count: 12))
                     .hoverLift().reveal(3).frame(height: 172)
                 recordBoard(a).hoverLift().reveal(4).frame(minHeight: 200)
@@ -75,6 +73,7 @@ struct RecordsView: View {
                  ? "Ahead of last year's pace through the same date."
                  : "Behind last year's pace through the same date — plenty of season left.")
                 .font(Theme.body(11)).foregroundStyle(Theme.chalkDim)
+            Spacer(minLength: 0)
         }
     }
 
@@ -93,6 +92,7 @@ struct RecordsView: View {
                     highlightRow(label: "Longest time on feet", value: Fmt.duration(longest.movingTimeSeconds),
                                  sub: Fmt.shortDay.string(from: longest.startLocal))
                 }
+                Spacer(minLength: 0)
             }
         }
     }

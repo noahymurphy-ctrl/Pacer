@@ -44,7 +44,7 @@ struct DashboardView: View {
                 coachCard.hoverLift().reveal(2).fixedSize(horizontal: false, vertical: true)
                 formCard(a).hoverLift().reveal(3).fixedSize(horizontal: false, vertical: true)
                 raceCard(a).hoverLift().reveal(4).fixedSize(horizontal: false, vertical: true)
-                prCard(a).hoverLift().reveal(5).frame(maxHeight: .infinity)
+                prCard(a).hoverLift().reveal(5).frame(minHeight: 140, maxHeight: .infinity)
             }
             .frame(width: 320)
             .frame(maxHeight: .infinity)
