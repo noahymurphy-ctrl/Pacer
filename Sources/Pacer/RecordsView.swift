@@ -9,12 +9,6 @@ struct RecordsView: View {
     var body: some View {
         let a = store.analytics
         let career = a.career
-        // Year/Highlights get a generous fixed height with a safety clip —
-        // SwiftUI's VStack will silently compress a content-sized view here
-        // rather than let the page grow taller than the window (confirmed by
-        // testing content-driven sizing in isolation vs. with these siblings
-        // present), so a comfortably-sized explicit height is more reliable
-        // than trying to measure or infer it.
         VStack(alignment: .leading, spacing: Theme.gap) {
             careerCard(career).hoverLift().reveal(1).fixedSize(horizontal: false, vertical: true)
             HStack(alignment: .top, spacing: Theme.gap) {
