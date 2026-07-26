@@ -335,7 +335,7 @@ private struct SleepChart: View {
             }
             .chartXScale(domain: domainStart...domainEnd)
             .chartYAxis { AxisMarks { AxisGridLine().foregroundStyle(Theme.hairline); AxisValueLabel().foregroundStyle(Theme.chalkDim).font(Theme.mono(10)) } }
-            .chartXAxis { AxisMarks(values: .stride(by: .day, count: 5)) { AxisValueLabel(format: .dateTime.day().month()).foregroundStyle(Theme.chalkDim).font(Theme.mono(10)) } }
+            .chartXAxis { AxisMarks(preset: .aligned, values: .stride(by: .day, count: 5)) { AxisValueLabel(format: .dateTime.day().month()).foregroundStyle(Theme.chalkDim).font(Theme.mono(10)) } }
             .frame(height: max(100, chartHeight))
             .animation(nil, value: hover)
             .chartOverlay { proxy in
@@ -389,7 +389,7 @@ struct HealthMetricChart: View {
             }
             .chartYScale(domain: .automatic(includesZero: false), type: nil)
             .chartYAxis { AxisMarks { AxisGridLine().foregroundStyle(Theme.hairline); AxisValueLabel().foregroundStyle(Theme.chalkDim).font(Theme.mono(10)) } }
-            .chartXAxis { AxisMarks { AxisValueLabel(format: .dateTime.day().month()).foregroundStyle(Theme.chalkDim).font(Theme.mono(10)) } }
+            .chartXAxis { AxisMarks(preset: .aligned) { AxisValueLabel(format: .dateTime.day().month()).foregroundStyle(Theme.chalkDim).font(Theme.mono(10)) } }
             .frame(height: max(100, chartHeight))
             .animation(nil, value: hover)
             .chartOverlay { proxy in
