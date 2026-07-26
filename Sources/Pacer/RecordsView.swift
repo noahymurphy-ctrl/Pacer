@@ -18,11 +18,10 @@ struct RecordsView: View {
         VStack(alignment: .leading, spacing: Theme.gap) {
             careerCard(career).hoverLift().reveal(1).fixedSize(horizontal: false, vertical: true)
             HStack(alignment: .top, spacing: Theme.gap) {
-                yearCard(a).hoverLift().reveal(2).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                highlightsCard(a).hoverLift().reveal(2).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                yearCard(a).hoverLift().reveal(2).frame(maxWidth: .infinity, alignment: .topLeading)
+                highlightsCard(a).hoverLift().reveal(2).frame(maxWidth: .infinity, alignment: .topLeading)
             }
-            .frame(height: 240)
-            .clipped()
+            .fixedSize(horizontal: false, vertical: true)
             GeometryReader { geo in
                 let chartH: CGFloat = 172
                 let boardH = max(120, geo.size.height - chartH - Theme.gap)
