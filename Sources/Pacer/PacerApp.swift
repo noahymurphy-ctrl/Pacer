@@ -276,7 +276,7 @@ struct SettingsView: View {
                 TrackCard(title: "Strava") {
                     HStack {
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(StravaSync.isConnected ? "Connected — shares BeamBoard's link" : "Not connected")
+                            Text(StravaSync.isConnected ? "Connected" : "Not connected")
                                 .font(Theme.body(13, weight: .medium))
                                 .foregroundStyle(StravaSync.isConnected ? Theme.infield : Theme.track)
                             Text(store.syncStatus.isEmpty

@@ -51,7 +51,7 @@ struct OvalGauge: View {
                     // Last week's ghost, drawn under the live runner.
                     if ghostMiles != nil { ghostDot(in: rect) }
                     // Runner dot, on that same lane.
-                    runnerDot(in: rect)
+                    RunnerDotView(animated: animated, rect: rect)
                 }
             }
             .aspectRatio(1.9, contentMode: .fit)
@@ -164,17 +164,45 @@ struct OvalGauge: View {
             .position(x: rect.midX, y: rect.maxY - 5)
     }
 
-    @ViewBuilder
-    private func runnerDot(in rect: CGRect) -> some View {
-        let t = animated.truncatingRemainder(dividingBy: 1)
-        let effectiveT = (animated > 0 && t == 0) ? 1.0 : t
-        let p = StadiumShape.point(at: effectiveT, in: currentLaneRect(in: rect))
+}
+
+/// The runner dot, split out as its own `Animatable` view so SwiftUI
+/// recomputes `StadiumShape.point(at:)` at every interpolated animation
+/// frame instead of linearly interpolating the dot's raw (x, y) position
+/// (which would cut a straight line across the infield instead of tracing
+/// the oval — the bug this view exists to avoid).
+private struct RunnerDotView: View, Animatable {
+    var animated: Double
+    var rect: CGRect
+
+    var animatableData: Double {
+        get { animated }
+        set { animated = newValue }
+    }
+
+    var body: some View {
         ZStack {
             Circle().fill(Theme.track.opacity(0.35)).frame(width: 18, height: 18)
             Circle().fill(Theme.chalk).frame(width: 9, height: 9)
         }
-        .position(p)
+        .position(point)
         .shadow(color: Theme.track, radius: 5)
+    }
+
+    private var lapsCompleted: Int {
+        guard animated > 0 else { return 0 }
+        return Int(animated)
+    }
+
+    private var laneRect: CGRect {
+        let lane = min(3, lapsCompleted)
+        return rect.insetBy(dx: CGFloat(lane) * 11, dy: CGFloat(lane) * 11)
+    }
+
+    private var point: CGPoint {
+        let t = animated.truncatingRemainder(dividingBy: 1)
+        let effectiveT = (animated > 0 && t == 0) ? 1.0 : t
+        return StadiumShape.point(at: effectiveT, in: laneRect)
     }
 }
 
