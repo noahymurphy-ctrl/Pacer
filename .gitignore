@@ -1,0 +1,9 @@
+.build/
+.swiftpm/
+.claude-flow/
+.superpowers/
+*.dSYM/
+DerivedData/
+.DS_Store
+build/
+*.app/
