@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privacy Policy — Pacer</title>
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="logo" href="index.html"><img src="assets/icon.png" alt=""> PACER</a>
+    <nav class="links">
+      <a href="index.html#features">Features</a>
+      <a href="index.html#pricing">Pricing</a>
+      <a href="index.html#faq">FAQ</a>
+    </nav>
+    <a href="index.html#pricing" class="btn btn-primary btn-sm">Get Pacer</a>
+  </div>
+</header>
+
+<main class="wrap">
+<article class="legal">
+  <h1>Privacy Policy</h1>
+  <span class="updated">Last updated: July 26, 2026 &nbsp;·&nbsp; This is a placeholder draft — have a lawyer review it before Pacer goes on sale.</span>
+
+  <p>Pacer is a native macOS application. This policy explains what data the app touches,
+     where it lives, and what (if anything) ever leaves your Mac.</p>
+
+  <h2>Strava data</h2>
+  <p>When you connect Pacer to Strava, the app requests an OAuth access token directly from
+     Strava on your behalf and stores it in Pacer's own sandboxed application storage on your
+     Mac. Pacer uses that token to fetch your activities, splits, and related training data
+     directly from Strava's API. This data is cached locally so the app works offline between
+     syncs. Pacer does not operate a server, and your Strava data is never sent to us or to
+     any third party.</p>
+
+  <h2>Apple Health data</h2>
+  <p>If you choose to import an Apple Health export, that file is parsed entirely on your Mac.
+     Resulting sleep, heart rate, HRV, VO2 max, and workout data is stored locally in Pacer's
+     application data folder and is never uploaded anywhere.</p>
+
+  <h2>On-device AI</h2>
+  <p>Pacer's daily coach's note and recovery summaries are generated using Apple's on-device
+     Foundation Models, running locally on your Mac. No training data, prompts, or generated
+     text are sent to any external AI service.</p>
+
+  <h2>License &amp; purchase data</h2>
+  <p>Purchases are processed by Gumroad, a third-party payment provider. Gumroad collects your
+     email address and payment details to process the transaction and issue your license key;
+     Pacer only ever sees the license key itself, which it verifies against Gumroad's license
+     API. See <a href="https://gumroad.com/privacy" target="_blank" rel="noopener">Gumroad's
+     privacy policy</a> for how they handle payment data.</p>
+
+  <h2>What we don't do</h2>
+  <ul>
+    <li>We don't run analytics or telemetry inside the app.</li>
+    <li>We don't sell, share, or transmit your training or health data to anyone.</li>
+    <li>We don't have a account system or server-side database of your activities.</li>
+  </ul>
+
+  <h2>Your data, your control</h2>
+  <p>Because everything lives locally, deleting Pacer's app data folder (or uninstalling the
+     app) removes your cached Strava data and imported health data from your Mac entirely.
+     Disconnecting Strava from Pacer's Settings tab revokes the stored token.</p>
+
+  <h2>Contact</h2>
+  <p>Questions about this policy: <a href="mailto:support@pacerapp.com">support@pacerapp.com</a></p>
+</article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-bottom">
+      <span>&copy; <span id="year"></span> Pacer. All rights reserved.</span>
+      <span class="strava-badge">Built with the Strava API · Not affiliated with or endorsed by Strava, Inc.</span>
+    </div>
+  </div>
+</footer>
+<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>
