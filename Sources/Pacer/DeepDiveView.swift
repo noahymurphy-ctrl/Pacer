@@ -19,7 +19,7 @@ struct DeepDiveView: View {
 
             if let report {
                 CarbideScrollView {
-                    VStack(alignment: .leading, spacing: Theme.gap) {
+                    VStack(alignment: .leading, spacing: Theme.gap * 1.6) {
                         headline(report).reveal(0)
                         findingsCard(report).reveal(1)
                         HStack(alignment: .top, spacing: Theme.gap) {
@@ -270,25 +270,26 @@ struct DeepDiveView: View {
             HStack(spacing: 0) {
                 if let v = r.sleepHours {
                     StatBlock(value: String(format: "%.1f", v), label: "Sleep · h",
-                              sub: delta(v, vs: r.sleepAvg30, unit: "h"), size: 21)
+                              sub: delta(v, vs: r.sleepAvg30, unit: "h"), size: 28)
                 }
                 if let v = r.hrvToday {
                     StatBlock(value: String(format: "%.0f", v), label: "HRV · ms",
-                              sub: hrvSub(r), size: 21)
+                              sub: hrvSub(r), size: 28)
                 }
                 if let v = r.restingHR {
                     StatBlock(value: "\(Int(v))", label: "Resting HR",
-                              sub: delta(v, vs: r.restingHRAvg30, unit: "bpm"), size: 21)
+                              sub: delta(v, vs: r.restingHRAvg30, unit: "bpm"), size: 28)
                 }
                 if let v = r.respiratoryRate {
                     StatBlock(value: String(format: "%.1f", v), label: "Resp · brpm",
-                              sub: delta(v, vs: r.respAvg30, unit: ""), size: 21)
+                              sub: delta(v, vs: r.respAvg30, unit: ""), size: 28)
                 }
                 if r.sleepHours == nil && r.hrvToday == nil && r.restingHR == nil && r.respiratoryRate == nil {
                     Text("No health metrics for this day.")
                         .font(Theme.body(12)).foregroundStyle(Theme.chalkDim)
                 }
             }
+            .padding(.vertical, 10)
         }
         .frame(maxWidth: .infinity)
     }
@@ -310,22 +311,23 @@ struct DeepDiveView: View {
             HStack(spacing: 0) {
                 StatBlock(value: String(format: "%.0f", r.totalLoad), label: "Day Load",
                           sub: r.activities.isEmpty ? "rest day" : "\(r.activities.count) session\(r.activities.count == 1 ? "" : "s")",
-                          color: r.totalLoad > 0 ? Theme.track : Theme.chalkDim, size: 21)
+                          color: r.totalLoad > 0 ? Theme.track : Theme.chalkDim, size: 28)
                 if let form = r.form {
                     StatBlock(value: String(format: "%+.0f", form), label: "Form",
                               sub: form < -20 ? "back off" : form < 10 ? "normal" : "fresh",
-                              color: form >= -20 ? Theme.infield : Theme.track, size: 21)
+                              color: form >= -20 ? Theme.infield : Theme.track, size: 28)
                 }
                 if let acwr = r.acwr {
                     StatBlock(value: String(format: "%.2f×", acwr), label: "Ramp",
                               sub: acwr > 1.5 ? "injury risk" : acwr >= 0.8 ? "safe zone" : "under base",
-                              color: acwr > 1.5 ? Theme.track : Theme.infield, size: 21)
+                              color: acwr > 1.5 ? Theme.track : Theme.infield, size: 28)
                 }
                 if r.weekMilesToDate > 0 {
                     StatBlock(value: Fmt.miles(r.weekMilesToDate), label: "Week · mi",
-                              sub: "through this day", size: 21)
+                              sub: "through this day", size: 28)
                 }
             }
+            .padding(.vertical, 10)
         }
         .frame(maxWidth: .infinity)
     }
@@ -337,28 +339,29 @@ struct DeepDiveView: View {
     private func activityBlock(_ act: Activity) -> some View {
         TrackCard(title: act.name, accessory: Fmt.time.string(from: act.startLocal)) {
             HStack(spacing: 0) {
-                StatBlock(value: Fmt.miles(act.distanceMiles), label: "Miles", size: 20)
+                StatBlock(value: Fmt.miles(act.distanceMiles), label: "Miles", size: 26)
                 if act.isRun {
-                    StatBlock(value: Fmt.pace(act.paceSecondsPerMile), label: "Pace /mi", size: 20)
+                    StatBlock(value: Fmt.pace(act.paceSecondsPerMile), label: "Pace /mi", size: 26)
                 } else if let mph = act.averageSpeedMph {
-                    StatBlock(value: String(format: "%.1f", mph), label: "MPH", size: 20)
+                    StatBlock(value: String(format: "%.1f", mph), label: "MPH", size: 26)
                 }
-                StatBlock(value: Fmt.duration(act.movingTimeSeconds), label: "Time", size: 20)
+                StatBlock(value: Fmt.duration(act.movingTimeSeconds), label: "Time", size: 26)
                 if act.elevationGainFeet > 0 {
-                    StatBlock(value: "\(act.elevationGainFeet)", label: "Climb · ft", size: 20)
+                    StatBlock(value: "\(act.elevationGainFeet)", label: "Climb · ft", size: 26)
                 }
                 if act.calories > 0 {
-                    StatBlock(value: "\(act.calories)", label: "Calories", size: 20)
+                    StatBlock(value: "\(act.calories)", label: "Calories", size: 26)
                 }
                 if let hr = act.averageHeartRate {
                     StatBlock(value: "\(Int(hr))", label: "Avg HR",
-                              sub: act.maxHeartRate.map { "max \(Int($0))" }, size: 20)
+                              sub: act.maxHeartRate.map { "max \(Int($0))" }, size: 26)
                 }
                 if let t = act.temperatureF {
                     StatBlock(value: "\(Int(t))°", label: "Weather",
-                              sub: WeatherService.note(forF: t), size: 20)
+                              sub: WeatherService.note(forF: t), size: 26)
                 }
             }
+            .padding(.vertical, 10)
             if !act.splits.isEmpty {
                 Rectangle().fill(Theme.hairline).frame(height: 1)
                 CarbideScrollView(axis: .horizontal) { SplitsBars(splits: act.splits) }

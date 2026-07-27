@@ -12,6 +12,7 @@ struct OvalGauge: View {
     /// dot on the track, so the gauge doubles as a race against yourself.
     var ghostMiles: Double? = nil
     @State private var animated: Double = 0
+    private static var hasIntroed = false
 
     private var progress: Double { goal > 0 ? miles / goal : 0 }
 
@@ -88,6 +89,15 @@ struct OvalGauge: View {
             }
         }
         .onAppear {
+            // Only trace the intro animation the first time the gauge shows
+            // up in this session — switching tabs away and back recreates
+            // this view, and replaying the lap trace every time reads as a
+            // glitch rather than a fresh entrance.
+            guard !OvalGauge.hasIntroed else {
+                animated = progress
+                return
+            }
+            OvalGauge.hasIntroed = true
             // Duration scales with lap count so multiple laps are visibly
             // traced around the track rather than blurring past in <1s.
             let laps = max(1, Int(progress.rounded(.up)))

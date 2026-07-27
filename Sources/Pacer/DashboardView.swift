@@ -128,47 +128,49 @@ struct DashboardView: View {
         let now = a.fitnessSeries(days: 1).last
         let ratio = a.acuteChronicRatio()
         return TrackCard(title: "Training Load") {
-            HStack(spacing: 0) {
-                StatBlock(value: String(format: "%.0f", now?.fitness ?? 0), label: "Fitness",
-                          sub: "42-day avg", size: 22)
-                    .help("Fitness (CTL): your 42-day average daily training load. Not a percentage or 0–100 score — only the trend over time matters, higher means more base fitness banked.")
-                StatBlock(value: String(format: "%.0f", now?.fatigue ?? 0), label: "Fatigue",
-                          sub: "7-day avg", size: 22)
-                    .help("Fatigue (ATL): your 7-day average daily training load. Rises and falls fast — reflects how much hard, recent work you're carrying.")
-                StatBlock(value: String(format: "%+.0f", now?.form ?? 0), label: "Form",
-                          sub: formNote(now?.form ?? 0),
-                          color: (now?.form ?? 0) >= -10 ? Theme.infield : Theme.track, size: 22)
-                    .help("Form = Fitness − Fatigue. −10 to 0 is normal mid-training. Below −20: back off soon. Above +10: tapered/detrained and ready for a hard effort or race.")
-            }
-            // Two separate signals, labeled as such: BODY is how recovered you
-            // are today (HRV/sleep); RAMP is how fast this week's workload grew
-            // vs your 4-week base. They can disagree — a fresh body can still
-            // be mid-spike — so a combined bottom line does the interpreting.
-            if let verdict = store.health.recoveryVerdict {
-                Rectangle().fill(Theme.hairline).frame(height: 1)
-                signalRow(label: "BODY",
-                          dot: verdict.good ? Theme.infield : Theme.track,
-                          text: verdict.label,
-                          detail: !store.health.hrv.isEmpty ? "from HRV" : "from sleep")
-                    .help("How recovered your body is today, read from HRV (or sleep). Independent of how much you trained.")
-            }
-            if let ratio {
-                Rectangle().fill(Theme.hairline).frame(height: 1)
-                VStack(alignment: .leading, spacing: 6) {
-                    signalRow(label: "RAMP",
-                              dot: ratioColor(ratio),
-                              text: ratioLabel(ratio),
-                              detail: String(format: "%.2f× 4-wk avg", ratio))
-                    RampBar(ratio: ratio)
+            VStack(spacing: 9) {
+                HStack(spacing: 0) {
+                    StatBlock(value: String(format: "%.0f", now?.fitness ?? 0), label: "Fitness",
+                              sub: "42-day avg", size: 20)
+                        .help("Fitness (CTL): your 42-day average daily training load. Not a percentage or 0–100 score — only the trend over time matters, higher means more base fitness banked.")
+                    StatBlock(value: String(format: "%.0f", now?.fatigue ?? 0), label: "Fatigue",
+                              sub: "7-day avg", size: 20)
+                        .help("Fatigue (ATL): your 7-day average daily training load. Rises and falls fast — reflects how much hard, recent work you're carrying.")
+                    StatBlock(value: String(format: "%+.0f", now?.form ?? 0), label: "Form",
+                              sub: formNote(now?.form ?? 0),
+                              color: (now?.form ?? 0) >= -10 ? Theme.infield : Theme.track, size: 20)
+                        .help("Form = Fitness − Fatigue. −10 to 0 is normal mid-training. Below −20: back off soon. Above +10: tapered/detrained and ready for a hard effort or race.")
                 }
-                .help("How fast this week's workload grew vs. your last 4 weeks' average. 0.8–1.3 builds fitness safely; above 1.5 is injury-risk territory — even when the body currently feels fine.")
-            }
-            if let line = bottomLine(recovered: store.health.recoveryVerdict?.good, ratio: ratio) {
-                Rectangle().fill(Theme.hairline).frame(height: 1)
-                Text(line)
-                    .font(Theme.body(11.5, weight: .medium))
-                    .foregroundStyle(Theme.chalk)
-                    .fixedSize(horizontal: false, vertical: true)
+                // Two separate signals, labeled as such: BODY is how recovered you
+                // are today (HRV/sleep); RAMP is how fast this week's workload grew
+                // vs your 4-week base. They can disagree — a fresh body can still
+                // be mid-spike — so a combined bottom line does the interpreting.
+                if let verdict = store.health.recoveryVerdict {
+                    Rectangle().fill(Theme.hairline).frame(height: 1)
+                    signalRow(label: "BODY",
+                              dot: verdict.good ? Theme.infield : Theme.track,
+                              text: verdict.label,
+                              detail: !store.health.hrv.isEmpty ? "from HRV" : "from sleep")
+                        .help("How recovered your body is today, read from HRV (or sleep). Independent of how much you trained.")
+                }
+                if let ratio {
+                    Rectangle().fill(Theme.hairline).frame(height: 1)
+                    VStack(alignment: .leading, spacing: 5) {
+                        signalRow(label: "RAMP",
+                                  dot: ratioColor(ratio),
+                                  text: ratioLabel(ratio),
+                                  detail: String(format: "%.2f× 4-wk avg", ratio))
+                        RampBar(ratio: ratio)
+                    }
+                    .help("How fast this week's workload grew vs. your last 4 weeks' average. 0.8–1.3 builds fitness safely; above 1.5 is injury-risk territory — even when the body currently feels fine.")
+                }
+                if let line = bottomLine(recovered: store.health.recoveryVerdict?.good, ratio: ratio) {
+                    Rectangle().fill(Theme.hairline).frame(height: 1)
+                    Text(line)
+                        .font(Theme.body(11, weight: .medium))
+                        .foregroundStyle(Theme.chalk)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
     }
@@ -250,7 +252,7 @@ struct DashboardView: View {
                 Text("Needs a hard run of 15+ minutes in the last 90 days.")
                     .font(Theme.body(12)).foregroundStyle(Theme.chalkDim)
             } else {
-                VStack(spacing: 8) {
+                VStack(spacing: 6) {
                     ForEach(RaceDistance.allCases) { race in
                         HStack {
                             Text(race.rawValue.uppercased())

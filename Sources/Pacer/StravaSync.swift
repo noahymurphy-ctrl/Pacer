@@ -15,9 +15,9 @@ actor StravaSync {
         var errorDescription: String? {
             switch self {
             case .noAuth:
-                return "No Strava connection found. Run BeamBoard's Strava setup once, then sync again."
+                return "No Strava connection found. Connect Strava in Settings, then sync again."
             case .tokenRefreshFailed:
-                return "Strava sign-in expired. Re-run BeamBoard's Strava setup to reconnect."
+                return "Strava sign-in expired. Reconnect Strava in Settings."
             case .apiError(let s):
                 return "Strava error: \(s)"
             }
