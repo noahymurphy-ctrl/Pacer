@@ -39,12 +39,16 @@ struct DashboardView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            // Right column — coach, load, predictions, records.
-            VStack(spacing: Theme.gap) {
-                coachCard.hoverLift().reveal(2).fixedSize(horizontal: false, vertical: true)
-                formCard(a).hoverLift().reveal(3).fixedSize(horizontal: false, vertical: true)
-                raceCard(a).hoverLift().reveal(4).fixedSize(horizontal: false, vertical: true)
-                prCard(a).hoverLift().reveal(5).frame(minHeight: 140, maxHeight: .infinity)
+            // Right column — coach, load, predictions, records. Scrolls
+            // internally if the stack is taller than the window, so Records
+            // is always fully reachable instead of being squeezed to a sliver.
+            CarbideScrollView {
+                VStack(spacing: Theme.gap) {
+                    coachCard.hoverLift().reveal(2).fixedSize(horizontal: false, vertical: true)
+                    formCard(a).hoverLift().reveal(3).fixedSize(horizontal: false, vertical: true)
+                    raceCard(a).hoverLift().reveal(4).fixedSize(horizontal: false, vertical: true)
+                    prCard(a).hoverLift().reveal(5).frame(minHeight: 190)
+                }
             }
             .frame(width: 320)
             .frame(maxHeight: .infinity)
@@ -96,7 +100,7 @@ struct DashboardView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .transition(.opacity)
                 }
-                .frame(height: 108)
+                .frame(height: 72)
                 // Fade the last few points so a clipped line reads as
                 // "scrolls for more", not a rendering bug.
                 .mask(
@@ -112,7 +116,7 @@ struct DashboardView: View {
                         .font(Theme.body(12)).foregroundStyle(Theme.chalkDim)
                 }
                 .padding(.vertical, 6)
-                .frame(height: 108, alignment: .top)
+                .frame(height: 72, alignment: .top)
             }
         }
         .animation(.easeInOut(duration: 0.35), value: store.weeklyBrief)

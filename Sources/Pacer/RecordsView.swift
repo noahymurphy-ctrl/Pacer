@@ -16,7 +16,7 @@ struct RecordsView: View {
                     yearCard(a).hoverLift().reveal(2).frame(maxWidth: .infinity, alignment: .topLeading)
                     highlightsCard(a).hoverLift().reveal(2).frame(maxWidth: .infinity, alignment: .topLeading)
                 }
-                .frame(height: 210)
+                .frame(height: 182)
                 MonthlyMileageChart(months: a.monthlySummaries(count: 12))
                     .hoverLift().reveal(3).frame(height: 172)
                 recordBoard(a).hoverLift().reveal(4).frame(minHeight: 200)
