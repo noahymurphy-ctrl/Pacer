@@ -11,13 +11,18 @@ struct TrendsView: View {
         // No ScrollView: the two rows split the available height evenly so
         // the charts fill the screen instead of leaving dead space below.
         GeometryReader { geo in
-            let rowHeight = (geo.size.height - Theme.gap) / 2
-            VStack(alignment: .leading, spacing: Theme.gap) {
+            // Same constant drives both the vertical gap between rows and
+            // the horizontal gap between the row-2 charts, so the grid reads
+            // as evenly spaced in both directions instead of the vertical
+            // gap looking tighter or looser than the horizontal one.
+            let boxGap: CGFloat = 16
+            let rowHeight = (geo.size.height - boxGap) / 2
+            VStack(alignment: .leading, spacing: boxGap) {
                 WeeklyMileageChart(weeks: a.weeklySummaries(count: 16), goal: store.weeklyGoalMiles,
                                    chartHeight: rowHeight - 90)
                     .frame(height: rowHeight)
                     .hoverLift().reveal(1)
-                HStack(alignment: .top, spacing: Theme.gap) {
+                HStack(alignment: .top, spacing: boxGap) {
                     RunPaceChart(points: a.paceTrend(), chartHeight: rowHeight - 116)
                         .frame(maxWidth: .infinity).hoverLift().reveal(2)
                     FitnessChart(series: a.fitnessSeries(days: 90), chartHeight: rowHeight - 116)
@@ -65,9 +70,11 @@ private struct WeeklyMileageChart: View {
             .animation(nil, value: hover)
             .chartOverlay { proxy in
                 HoverOverlay(proxy: proxy, onMove: { (date: Date) in
-                    let nearest = weeks.min(by: {
-                        abs($0.weekStart.timeIntervalSince(date)) < abs($1.weekStart.timeIntervalSince(date))
-                    })
+                    // Each bar's band spans a full week starting at weekStart,
+                    // not a point — match by containment first so the right
+                    // half of a bar doesn't read as the following week.
+                    let nearest = weeks.first(where: { date >= $0.weekStart && date < $0.weekStart.addingTimeInterval(7 * 86400) })
+                        ?? weeks.min(by: { abs($0.weekStart.timeIntervalSince(date)) < abs($1.weekStart.timeIntervalSince(date)) })
                     if hover?.weekStart != nearest?.weekStart { hover = nearest }
                 }, onEnd: { hover = nil }) {
                     if let h = hover { tip(h) }

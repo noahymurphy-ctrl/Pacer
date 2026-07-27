@@ -340,9 +340,11 @@ private struct SleepChart: View {
             .animation(nil, value: hover)
             .chartOverlay { proxy in
                 HoverOverlay(proxy: proxy, onMove: { (date: Date) in
-                    let nearest = data.min(by: {
-                        abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date))
-                    })
+                    // Each bar's band spans the full day it represents, not
+                    // a point — match by containment first so the right
+                    // half of a bar doesn't read as the following night.
+                    let nearest = data.first(where: { date >= $0.date && date < $0.date.addingTimeInterval(86400) })
+                        ?? data.min(by: { abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date)) })
                     if hover?.date != nearest?.date { hover = nearest }
                 }, onEnd: { hover = nil }) {
                     if let h = hover {

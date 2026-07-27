@@ -10,13 +10,13 @@ struct RecordsView: View {
         let a = store.analytics
         let career = a.career
         CarbideScrollView {
-            VStack(alignment: .leading, spacing: Theme.gap) {
+            VStack(alignment: .leading, spacing: Theme.gap * 1.6) {
                 careerCard(career).hoverLift().reveal(1).fixedSize(horizontal: false, vertical: true)
                 HStack(alignment: .top, spacing: Theme.gap) {
                     yearCard(a).hoverLift().reveal(2).frame(maxWidth: .infinity, alignment: .topLeading)
                     highlightsCard(a).hoverLift().reveal(2).frame(maxWidth: .infinity, alignment: .topLeading)
                 }
-                .frame(height: 182)
+                .frame(height: 212)
                 MonthlyMileageChart(months: a.monthlySummaries(count: 12))
                     .hoverLift().reveal(3).frame(height: 172)
                 recordBoard(a).hoverLift().reveal(4).frame(minHeight: 200)
@@ -169,9 +169,13 @@ private struct MonthlyMileageChart: View {
             .animation(nil, value: hover)
             .chartOverlay { proxy in
                 HoverOverlay(proxy: proxy, onMove: { (date: Date) in
-                    let nearest = months.min(by: {
-                        abs($0.monthStart.timeIntervalSince(date)) < abs($1.monthStart.timeIntervalSince(date))
-                    })
+                    // Each bar's band spans its whole calendar month, not a
+                    // point — match by containment first so the right half
+                    // of a bar doesn't read as the following month.
+                    let nearest = months.first(where: { m in
+                        guard let next = Calendar.current.date(byAdding: .month, value: 1, to: m.monthStart) else { return false }
+                        return date >= m.monthStart && date < next
+                    }) ?? months.min(by: { abs($0.monthStart.timeIntervalSince(date)) < abs($1.monthStart.timeIntervalSince(date)) })
                     if hover?.monthStart != nearest?.monthStart { hover = nearest }
                 }, onEnd: { hover = nil }) {
                     if let h = hover {
