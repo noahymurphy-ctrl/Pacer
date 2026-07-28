@@ -18,14 +18,13 @@ struct TrendsView: View {
             let boxGap: CGFloat = 16
             let rowHeight = (geo.size.height - boxGap) / 2
             VStack(alignment: .leading, spacing: boxGap) {
-                WeeklyMileageChart(weeks: a.weeklySummaries(count: 16), goal: store.weeklyGoalMiles,
-                                   chartHeight: rowHeight - 90)
+                WeeklyMileageChart(weeks: a.weeklySummaries(count: 16), goal: store.weeklyGoalMiles)
                     .frame(height: rowHeight)
                     .hoverLift().reveal(1)
                 HStack(alignment: .top, spacing: boxGap) {
-                    RunPaceChart(points: a.paceTrend(), chartHeight: rowHeight - 116)
+                    RunPaceChart(points: a.paceTrend())
                         .frame(maxWidth: .infinity).hoverLift().reveal(2)
-                    FitnessChart(series: a.fitnessSeries(days: 90), chartHeight: rowHeight - 116)
+                    FitnessChart(series: a.fitnessSeries(days: 90))
                         .frame(maxWidth: .infinity).hoverLift().reveal(3)
                 }
                 .frame(height: rowHeight)
@@ -40,7 +39,6 @@ struct TrendsView: View {
 private struct WeeklyMileageChart: View {
     var weeks: [Analytics.WeekSummary]
     var goal: Double
-    var chartHeight: CGFloat = 190
     @State private var hover: Analytics.WeekSummary?
 
     var body: some View {
@@ -66,7 +64,7 @@ private struct WeeklyMileageChart: View {
             .chartYAxis { AxisMarks { AxisGridLine().foregroundStyle(Theme.hairline); AxisValueLabel().foregroundStyle(Theme.chalkDim).font(Theme.mono(10)) } }
             .chartXAxis { AxisMarks(values: .stride(by: .month)) { AxisValueLabel(format: .dateTime.month()).foregroundStyle(Theme.chalkDim).font(Theme.mono(10)) } }
             .environment(\.calendar, Theme.mondayCalendar)
-            .frame(height: max(120, chartHeight))
+            .frame(minHeight: 120, maxHeight: .infinity)
             .animation(nil, value: hover)
             .chartOverlay { proxy in
                 HoverOverlay(proxy: proxy, onMove: { (date: Date) in
@@ -109,14 +107,13 @@ private struct WeeklyMileageChart: View {
 
 private struct RunPaceChart: View {
     var points: [Analytics.PacePoint]
-    var chartHeight: CGFloat = 170
     @State private var hover: Analytics.PacePoint?
 
     var body: some View {
         TrackCard(title: "Run Pace", accessory: "last 120 days") {
             if points.count < 2 {
                 Text("Needs a few more runs.").font(Theme.body(12)).foregroundStyle(Theme.chalkDim)
-                    .frame(height: max(120, chartHeight))
+                    .frame(minHeight: 120, maxHeight: .infinity)
             } else {
                 Chart(points) { p in
                     LineMark(x: .value("Date", p.date), y: .value("Pace", p.paceSecPerMile / 60))
@@ -144,7 +141,7 @@ private struct RunPaceChart: View {
                     }
                 }
                 .chartXAxis { AxisMarks(values: .stride(by: .month)) { AxisValueLabel(format: .dateTime.month()).foregroundStyle(Theme.chalkDim).font(Theme.mono(10)) } }
-                .frame(height: max(120, chartHeight))
+                .frame(minHeight: 120, maxHeight: .infinity)
                 .animation(nil, value: hover)
                 .chartOverlay { proxy in
                     HoverOverlay(proxy: proxy, onMove: { (date: Date) in
@@ -179,7 +176,6 @@ private struct RunPaceChart: View {
 
 private struct FitnessChart: View {
     var series: [Analytics.FitnessPoint]
-    var chartHeight: CGFloat = 170
     @State private var hover: Analytics.FitnessPoint?
 
     var body: some View {
@@ -204,7 +200,7 @@ private struct FitnessChart: View {
             }
             .chartYAxis { AxisMarks { AxisGridLine().foregroundStyle(Theme.hairline); AxisValueLabel().foregroundStyle(Theme.chalkDim).font(Theme.mono(10)) } }
             .chartXAxis { AxisMarks(values: .stride(by: .month)) { AxisValueLabel(format: .dateTime.month()).foregroundStyle(Theme.chalkDim).font(Theme.mono(10)) } }
-            .frame(height: max(120, chartHeight))
+            .frame(minHeight: 120, maxHeight: .infinity)
             .animation(nil, value: hover)
             .chartOverlay { proxy in
                 HoverOverlay(proxy: proxy, onMove: { (date: Date) in

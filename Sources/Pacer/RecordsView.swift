@@ -1,10 +1,33 @@
 import SwiftUI
 import Charts
 
+/// Reports the tallest of several sibling views so unequal content (e.g. a
+/// 2-line vs 3-line card) can still be given a shared, correct height
+/// instead of a hand-picked number that only fits one specific data set.
+private struct MaxHeightKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
+    }
+}
+
+private extension View {
+    /// Reports this view's current rendered height up via `MaxHeightKey`,
+    /// without affecting layout itself.
+    func measuringHeight() -> some View {
+        background(
+            GeometryReader { geo in
+                Color.clear.preference(key: MaxHeightKey.self, value: geo.size.height)
+            }
+        )
+    }
+}
+
 /// The clubhouse record board: career totals, this year against last, the
 /// twelve-month arc, and every personal record with its story.
 struct RecordsView: View {
     @EnvironmentObject var store: Store
+    @State private var yearHighlightsHeight: CGFloat = 0
 
     var body: some View {
         let a = store.analytics
@@ -13,10 +36,18 @@ struct RecordsView: View {
             VStack(alignment: .leading, spacing: Theme.gap * 1.6) {
                 careerCard(career).hoverLift().reveal(1).fixedSize(horizontal: false, vertical: true)
                 HStack(alignment: .top, spacing: Theme.gap) {
-                    yearCard(a).hoverLift().reveal(2).frame(maxWidth: .infinity, alignment: .topLeading)
-                    highlightsCard(a).hoverLift().reveal(2).frame(maxWidth: .infinity, alignment: .topLeading)
+                    yearCard(a).hoverLift().reveal(2)
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .measuringHeight()
+                        .frame(height: yearHighlightsHeight > 0 ? yearHighlightsHeight : nil, alignment: .topLeading)
+                    highlightsCard(a).hoverLift().reveal(2)
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .measuringHeight()
+                        .frame(height: yearHighlightsHeight > 0 ? yearHighlightsHeight : nil, alignment: .topLeading)
                 }
-                .frame(height: 212)
+                .onPreferenceChange(MaxHeightKey.self) { yearHighlightsHeight = $0 }
                 MonthlyMileageChart(months: a.monthlySummaries(count: 12))
                     .hoverLift().reveal(3).frame(height: 172)
                 recordBoard(a).hoverLift().reveal(4).frame(minHeight: 200)

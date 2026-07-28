@@ -39,16 +39,14 @@ struct DashboardView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            // Right column — coach, load, predictions, records. Scrolls
-            // internally if the stack is taller than the window, so Records
-            // is always fully reachable instead of being squeezed to a sliver.
-            CarbideScrollView {
-                VStack(spacing: Theme.gap) {
-                    coachCard.hoverLift().reveal(2).fixedSize(horizontal: false, vertical: true)
-                    formCard(a).hoverLift().reveal(3).fixedSize(horizontal: false, vertical: true)
-                    raceCard(a).hoverLift().reveal(4).fixedSize(horizontal: false, vertical: true)
-                    prCard(a).hoverLift().reveal(5).frame(minHeight: 190)
-                }
+            // Right column — coach, load, predictions, records. Records is
+            // the one flexible card (own internal scroll for a long PR
+            // list), so the page itself never needs to scroll.
+            VStack(spacing: Theme.gap) {
+                coachCard.hoverLift().reveal(2).fixedSize(horizontal: false, vertical: true)
+                formCard(a).hoverLift().reveal(3).fixedSize(horizontal: false, vertical: true)
+                raceCard(a).hoverLift().reveal(4).fixedSize(horizontal: false, vertical: true)
+                prCard(a).hoverLift().reveal(5).frame(minHeight: 120, maxHeight: .infinity)
             }
             .frame(width: 320)
             .frame(maxHeight: .infinity)

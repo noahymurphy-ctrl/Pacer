@@ -203,10 +203,16 @@ struct HealthView: View {
     private func metricCard(kind: HealthMetricKind, sample: HealthSample?, note: String?, decimals: Int = 1) -> some View {
         TrackCard {
             VStack(alignment: .leading, spacing: 8) {
-                HStack {
+                HStack(alignment: .top) {
                     HStack(spacing: 5) {
                         Image(systemName: kind.icon).font(.system(size: 10, weight: .semibold)).foregroundStyle(kind.color)
+                        // Titles range from one word ("Sleep", "HRV") to three
+                        // ("Resting Heart Rate") — without a shared height,
+                        // the wrapped titles push their card's value row down
+                        // relative to the others in the same row.
                         Text(kind.title.uppercased()).font(Theme.condensed(12.5)).tracking(1.4).foregroundStyle(Theme.chalkDim)
+                            .lineLimit(2, reservesSpace: true)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer()
                     Image(systemName: "chevron.right")
