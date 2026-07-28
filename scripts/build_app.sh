@@ -27,7 +27,7 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
     <key>LSMinimumSystemVersion</key><string>14.0</string>
     <key>NSHighResolutionCapable</key><true/>
     <key>ATSApplicationFontsPath</key><string>Fonts</string>
-    <key>NSHumanReadableCopyright</key><string>Built with Claude Code.</string>
+    <key>NSHumanReadableCopyright</key><string>© 2026 Pacer. All rights reserved.</string>
 </dict>
 </plist>
 PLIST
