@@ -199,6 +199,16 @@ struct Analytics {
         }.reduce(0) { $0 + $1.distanceMiles }
     }
 
+    /// Number of runs for a calendar year, optionally only through a given
+    /// day-of-year — so "this year vs last year" compares like with like.
+    func runCount(inYear year: Int, throughDayOfYear day: Int? = nil) -> Int {
+        activities.filter { a in
+            guard a.isRun, calendar.component(.year, from: a.startLocal) == year else { return false }
+            if let day { return calendar.ordinality(of: .day, in: .year, for: a.startLocal) ?? 0 <= day }
+            return true
+        }.count
+    }
+
     struct MonthSummary: Identifiable, Equatable {
         var id: Date { monthStart }
         var monthStart: Date

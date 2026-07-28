@@ -382,6 +382,7 @@ struct StatBlock: View {
     var label: String
     var sub: String? = nil
     var color: Color = Theme.chalk
+    var subColor: Color? = nil
     var size: CGFloat = 24
 
     var body: some View {
@@ -398,7 +399,7 @@ struct StatBlock: View {
             if let sub {
                 Text(sub)
                     .font(Theme.body(11))
-                    .foregroundStyle(Theme.chalkDim.opacity(0.8))
+                    .foregroundStyle(subColor?.opacity(0.9) ?? Theme.chalkDim.opacity(0.8))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
