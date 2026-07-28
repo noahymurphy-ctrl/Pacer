@@ -227,6 +227,11 @@ struct HealthView: View {
                                 .lineLimit(1).minimumScaleFactor(0.7)
                             Text(kind.unit).font(Theme.condensed(11)).tracking(1)
                                 .foregroundStyle(Theme.chalkDim)
+                                // "ml/kg·min" is much longer than "bpm"/"ms"/
+                                // "hours"/"brpm" — without a shrink allowance
+                                // it forces this one card wider than its
+                                // four siblings in the row.
+                                .lineLimit(1).minimumScaleFactor(0.6).layoutPriority(-1)
                         }
                         Text(Fmt.shortDay.string(from: sample.date))
                             .font(Theme.body(10.5)).foregroundStyle(Theme.chalkDim)

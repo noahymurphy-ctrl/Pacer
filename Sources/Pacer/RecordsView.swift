@@ -1,57 +1,40 @@
 import SwiftUI
 import Charts
 
-/// Reports the tallest of several sibling views so unequal content (e.g. a
-/// 2-line vs 3-line card) can still be given a shared, correct height
-/// instead of a hand-picked number that only fits one specific data set.
-private struct MaxHeightKey: PreferenceKey {
-    static var defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-        value = max(value, nextValue())
-    }
-}
-
-private extension View {
-    /// Reports this view's current rendered height up via `MaxHeightKey`,
-    /// without affecting layout itself.
-    func measuringHeight() -> some View {
-        background(
-            GeometryReader { geo in
-                Color.clear.preference(key: MaxHeightKey.self, value: geo.size.height)
-            }
-        )
-    }
-}
-
 /// The clubhouse record board: career totals, this year against last, the
 /// twelve-month arc, and every personal record with its story.
+///
+/// Page contents, top to bottom:
+///  - Career: 5 lifetime stat blocks (run miles, ride miles, hours moving,
+///    feet climbed, calories)
+///  - Year vs year: mileage comparison to the same date last year +
+///    season-pace sentence
+///  - Highlights: biggest day, week streak, longest time on feet
+///  - Monthly Mileage: 12-month bar chart with hover tooltip
+///  - Record Board: list of personal records (longest run, fastest pace,
+///    fastest mile, biggest week, most climbing, ...)
+///
+/// Year-vs-year and Highlights are each their own full-width card, stacked
+/// vertically rather than side by side — putting them side by side meant
+/// forcing two independently-sized cards to a matching height, which was a
+/// persistent source of clipping bugs. Full-width cards each size to their
+/// own natural content; there's nothing to keep in sync.
 struct RecordsView: View {
     @EnvironmentObject var store: Store
-    @State private var yearHighlightsHeight: CGFloat = 0
 
     var body: some View {
         let a = store.analytics
         let career = a.career
         CarbideScrollView {
-            VStack(alignment: .leading, spacing: Theme.gap * 1.6) {
+            VStack(alignment: .leading, spacing: Theme.gap) {
                 careerCard(career).hoverLift().reveal(1).fixedSize(horizontal: false, vertical: true)
-                HStack(alignment: .top, spacing: Theme.gap) {
-                    yearCard(a).hoverLift().reveal(2)
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .measuringHeight()
-                        .frame(height: yearHighlightsHeight > 0 ? yearHighlightsHeight : nil, alignment: .topLeading)
-                    highlightsCard(a).hoverLift().reveal(2)
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .measuringHeight()
-                        .frame(height: yearHighlightsHeight > 0 ? yearHighlightsHeight : nil, alignment: .topLeading)
-                }
-                .onPreferenceChange(MaxHeightKey.self) { yearHighlightsHeight = $0 }
+                yearComparisonCard(a).hoverLift().reveal(2).fixedSize(horizontal: false, vertical: true)
+                highlightsCard(a).hoverLift().reveal(3).fixedSize(horizontal: false, vertical: true)
                 MonthlyMileageChart(months: a.monthlySummaries(count: 12))
-                    .hoverLift().reveal(3).frame(height: 172)
-                recordBoard(a).hoverLift().reveal(4).frame(minHeight: 200)
+                    .hoverLift().reveal(3).frame(height: 190)
+                recordBoard(a).hoverLift().reveal(4).frame(minHeight: 220)
             }
+            .padding(.bottom, 20)
         }
         .pacerPage(title: "Records", subtitle: "The whole story, and the marks that stand")
     }
@@ -86,12 +69,15 @@ struct RecordsView: View {
 
     // MARK: - Year vs year
 
-    private func yearCard(_ a: Analytics) -> some View {
+    /// Full-width on its own — no sibling card to keep height in sync with,
+    /// so its size is just whatever this content naturally needs.
+    private func yearComparisonCard(_ a: Analytics) -> some View {
         let year = Calendar.current.component(.year, from: Date())
         let dayOfYear = Calendar.current.ordinality(of: .day, in: .year, for: Date()) ?? 1
         let thisYear = a.runMiles(inYear: year)
         let lastYearSamePoint = a.runMiles(inYear: year - 1, throughDayOfYear: dayOfYear)
         let delta = thisYear - lastYearSamePoint
+
         return TrackCard(title: "\(year) vs \(year - 1)") {
             HStack(spacing: 0) {
                 StatBlock(value: Fmt.miles(thisYear, decimals: 0), label: "\(year) mi",
@@ -104,39 +90,36 @@ struct RecordsView: View {
                  ? "Ahead of last year's pace through the same date."
                  : "Behind last year's pace through the same date — plenty of season left.")
                 .font(Theme.body(11)).foregroundStyle(Theme.chalkDim)
-            Spacer(minLength: 0)
         }
     }
 
     // MARK: - Highlights
 
+    /// Also full-width on its own row, for the same reason.
     private func highlightsCard(_ a: Analytics) -> some View {
         TrackCard(title: "Highlights") {
-            VStack(spacing: 10) {
+            HStack(spacing: 0) {
                 if let big = a.biggestDay {
-                    highlightRow(label: "Biggest day", value: "\(Fmt.miles(big.miles)) mi",
-                                 sub: Fmt.shortDay.string(from: big.date))
+                    highlightBlock(label: "Biggest day", value: "\(Fmt.miles(big.miles)) mi",
+                                    sub: Fmt.shortDay.string(from: big.date))
                 }
-                highlightRow(label: "Week streak", value: "\(a.weekStreak) weeks",
-                             sub: "with at least one run")
+                highlightBlock(label: "Week streak", value: "\(a.weekStreak) weeks",
+                                sub: "with at least one run")
                 if let longest = a.runs.max(by: { $0.movingTimeSeconds < $1.movingTimeSeconds }) {
-                    highlightRow(label: "Longest time on feet", value: Fmt.duration(longest.movingTimeSeconds),
-                                 sub: Fmt.shortDay.string(from: longest.startLocal))
+                    highlightBlock(label: "Longest time on feet", value: Fmt.duration(longest.movingTimeSeconds),
+                                    sub: Fmt.shortDay.string(from: longest.startLocal))
                 }
-                Spacer(minLength: 0)
             }
         }
     }
 
-    private func highlightRow(label: String, value: String, sub: String) -> some View {
-        HStack(alignment: .firstTextBaseline) {
-            VStack(alignment: .leading, spacing: 1) {
-                Text(label).font(Theme.body(12, weight: .medium)).foregroundStyle(Theme.chalk)
-                Text(sub).font(Theme.body(10)).foregroundStyle(Theme.chalkDim)
-            }
-            Spacer()
-            Text(value).font(Theme.mono(13)).foregroundStyle(Theme.gold)
+    private func highlightBlock(label: String, value: String, sub: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value).font(Theme.stat(24)).foregroundStyle(Theme.gold)
+            Text(label).font(Theme.body(12, weight: .medium)).foregroundStyle(Theme.chalk)
+            Text(sub).font(Theme.body(10)).foregroundStyle(Theme.chalkDim)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     // MARK: - Record board
@@ -148,27 +131,25 @@ struct RecordsView: View {
                 Text("Records appear once runs are synced.")
                     .font(Theme.body(12)).foregroundStyle(Theme.chalkDim)
             } else {
-                CarbideScrollView {
-                    VStack(spacing: 0) {
-                        ForEach(Array(prs.enumerated()), id: \.element.id) { i, pr in
-                            if i > 0 { Rectangle().fill(Theme.hairline).frame(height: 1) }
-                            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                                Image(systemName: "rosette")
-                                    .font(.system(size: 13))
-                                    .foregroundStyle(Theme.gold)
-                                    .frame(width: 18)
-                                VStack(alignment: .leading, spacing: 1) {
-                                    Text(pr.label)
-                                        .font(Theme.body(13, weight: .medium)).foregroundStyle(Theme.chalk)
-                                    Text("\(pr.activityName) · \(Fmt.shortDay.string(from: pr.date))")
-                                        .font(Theme.body(10.5)).foregroundStyle(Theme.chalkDim)
-                                }
-                                Spacer()
-                                Text(pr.value)
-                                    .font(Theme.mono(15)).foregroundStyle(Theme.gold)
+                VStack(spacing: 0) {
+                    ForEach(Array(prs.enumerated()), id: \.element.id) { i, pr in
+                        if i > 0 { Rectangle().fill(Theme.hairline).frame(height: 1) }
+                        HStack(alignment: .firstTextBaseline, spacing: 12) {
+                            Image(systemName: "rosette")
+                                .font(.system(size: 13))
+                                .foregroundStyle(Theme.gold)
+                                .frame(width: 18)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(pr.label)
+                                    .font(Theme.body(13, weight: .medium)).foregroundStyle(Theme.chalk)
+                                Text("\(pr.activityName) · \(Fmt.shortDay.string(from: pr.date))")
+                                    .font(Theme.body(10.5)).foregroundStyle(Theme.chalkDim)
                             }
-                            .padding(.vertical, 9)
+                            Spacer()
+                            Text(pr.value)
+                                .font(Theme.mono(15)).foregroundStyle(Theme.gold)
                         }
+                        .padding(.vertical, 9)
                     }
                 }
             }
@@ -196,7 +177,7 @@ private struct MonthlyMileageChart: View {
             }
             .chartYAxis { AxisMarks { AxisGridLine().foregroundStyle(Theme.hairline); AxisValueLabel().foregroundStyle(Theme.chalkDim).font(Theme.mono(10)) } }
             .chartXAxis { AxisMarks(values: .stride(by: .month)) { AxisValueLabel(format: .dateTime.month(.narrow)).foregroundStyle(Theme.chalkDim).font(Theme.mono(10)) } }
-            .frame(height: 190)
+            .frame(height: 150)
             .animation(nil, value: hover)
             .chartOverlay { proxy in
                 HoverOverlay(proxy: proxy, onMove: { (date: Date) in
