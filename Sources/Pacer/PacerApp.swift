@@ -56,14 +56,13 @@ struct PacerApp: App {
 // MARK: - Root layout: lane-numbered rail + page
 
 enum Page: Int, CaseIterable, Identifiable {
-    case dashboard = 1, activities, trends, records, prWall, health, deepDive, settings
+    case dashboard = 1, activities, trends, prWall, health, deepDive, settings
     var id: Int { rawValue }
     var title: String {
         switch self {
         case .dashboard: "Dashboard"
         case .activities: "Activities"
         case .trends: "Trends"
-        case .records: "Records"
         case .prWall: "PR Wall"
         case .health: "Health"
         case .deepDive: "Deep Dive"
@@ -75,7 +74,6 @@ enum Page: Int, CaseIterable, Identifiable {
         case .dashboard: "gauge.with.needle"
         case .activities: "figure.run"
         case .trends: "chart.xyaxis.line"
-        case .records: "trophy"
         case .prWall: "medal"
         case .health: "heart"
         case .deepDive: "magnifyingglass"
@@ -101,7 +99,6 @@ struct RootView: View {
                         case .dashboard: DashboardView()
                         case .activities: ActivitiesView()
                         case .trends: TrendsView()
-                        case .records: RecordsView()
                         case .prWall: PRWallView()
                         case .health: HealthView()
                         case .deepDive: DeepDiveView()
