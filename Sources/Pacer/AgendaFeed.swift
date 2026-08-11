@@ -46,10 +46,16 @@ enum AgendaFeed {
     /// publishing every 5 minutes while the app is open.
     static func startFromApp() {
         Task {
-            if EKEventStore.authorizationStatus(for: .event) == .notDetermined {
+            // Ask whenever we don't already hold full access, not just when the
+            // status is .notDetermined. A prior "Add Only" grant leaves the
+            // status at .writeOnly, which is neither notDetermined nor
+            // fullAccess — gating on notDetermined meant we never asked again
+            // and the Agenda widget stayed permanently empty. Re-requesting
+            // when the user has actually denied us is a silent no-op.
+            if EKEventStore.authorizationStatus(for: .event) != .fullAccess {
                 _ = try? await ek.requestFullAccessToEvents()
             }
-            if EKEventStore.authorizationStatus(for: .reminder) == .notDetermined {
+            if EKEventStore.authorizationStatus(for: .reminder) != .fullAccess {
                 _ = try? await ek.requestFullAccessToReminders()
             }
             await publish()
